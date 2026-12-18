@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<section class="container section detail">
+  <img src="<%= cabin.imageUrl %>" alt="<%= cabin.name %>" class="detail__img">
+  <div class="detail__info">
+    <h1><%= cabin.name %></h1>
+    <p><%= cabin.description %></p>
+    <ul class="detail__facts">
+      <li>👥 Вместимость: до <%= cabin.capacity %> человек</li>
+      <li>💰 Цена: <%= cabin.pricePerNight.toLocaleString('ru-RU') %> ₽ за ночь</li>
+    </ul>
+    <a href="/cabins/<%= cabin.id %>/booking" class="btn btn--primary">Выбрать даты</a>
+  </div>
+</section>
+<%- include('partials/footer') %>

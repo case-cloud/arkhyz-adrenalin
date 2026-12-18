@@ -1,0 +1,41 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Cabin {
+  id            Int       @id @default(autoincrement())
+  name          String
+  description   String
+  capacity      Int
+  pricePerNight Int
+  imageUrl      String
+  bookings      Booking[]
+}
+
+model Booking {
+  id           Int      @id @default(autoincrement())
+  cabin        Cabin    @relation(fields: [cabinId], references: [id])
+  cabinId      Int
+  guestName    String
+  guestPhone   String
+  checkInDate  DateTime
+  checkOutDate DateTime
+  totalPrice   Int
+  status       String   @default("CONFIRMED")
+  createdAt    DateTime @default(now())
+
+  @@index([cabinId, checkInDate, checkOutDate])
+}
+
+model Service {
+  id          Int    @id @default(autoincrement())
+  name        String
+  description String
+  price       Int
+  imageUrl    String
+}

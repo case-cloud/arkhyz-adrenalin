@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+
+<section class="section rooms">
+  <div class="container">
+    <div class="rooms__header">
+      <div class="rooms__left">
+        <div class="section-label" style="color: var(--accent);">НОМЕРА</div>
+        <h1 style="color:#fff; font-size:56px;">Каталог домиков</h1>
+      </div>
+      <div class="rooms__right">
+        <p>От уютных Стандартов до двухкомнатных Люксов — в каждой категории панорамные окна, капсульная кофемашина, ванная с тёплым полом и мягкое приглушённое освещение.</p>
+      </div>
+    </div>
+    <div class="rooms__grid">
+      <% cabins.forEach(c => { %>
+        <a href="/cabins/<%= c.id %>" class="room-card">
+          <div class="room-card__img" style="background-image: url('<%= c.imageUrl %>');"></div>
+          <div class="room-card__body">
+            <div class="room-card__meta"><%= c.capacity %> м² · до <%= c.capacity %> гостей</div>
+            <h3 class="room-card__title"><%= c.name %></h3>
+            <p class="room-card__desc"><%= c.description %></p>
+            <div class="room-card__price">от <%= c.pricePerNight.toLocaleString('ru-RU') %> ₽ / ночь</div>
+          </div>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

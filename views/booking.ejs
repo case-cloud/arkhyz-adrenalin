@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<section class="container section">
+  <h1>Бронирование: <%= cabin.name %></h1>
+  <div class="booking">
+    <form id="bookingForm" class="form" novalidate>
+      <input type="hidden" name="cabinId" value="<%= cabin.id %>">
+      <div class="form__row">
+        <label>Дата заезда <input type="date" name="checkInDate" id="checkIn" required></label>
+        <label>Дата выезда <input type="date" name="checkOutDate" id="checkOut" required></label>
+      </div>
+      <div class="form__row">
+        <label>Имя <input type="text" name="guestName" id="guestName" placeholder="Иван Иванов" required></label>
+        <label>Телефон <input type="tel" name="guestPhone" id="guestPhone" placeholder="+7 (928) 555-12-34" required></label>
+      </div>
+      <p class="form__hint" id="hint"></p>
+      <div class="form__total">
+        <span id="nightsInfo">Выберите даты</span>
+        <strong id="totalInfo"></strong>
+      </div>
+      <button type="submit" class="btn btn--primary btn--block" id="submitBtn">Подтвердить бронирование</button>
+    </form>
+    <div class="booking__summary">
+      <h3><%= cabin.name %></h3>
+      <p>👥 до <%= cabin.capacity %> чел.</p>
+      <p>💰 <%= cabin.pricePerNight.toLocaleString('ru-RU') %> ₽ / ночь</p>
+    </div>
+  </div>
+  <div id="toast" class="toast"></div>
+</section>
+<script>
+  const PRICE = <%= cabin.pricePerNight %>;
+  const CABIN_ID = <%= cabin.id %>;
+</script>
+<script src="/js/booking.js"></script>
+<%- include('partials/footer') %>
