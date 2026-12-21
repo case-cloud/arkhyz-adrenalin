@@ -36,4 +36,14 @@ router.get('/services', async (req, res) => {
   res.render('services', { title: 'Услуги — Adrenalin', services });
 });
 
+// Ресторан
+router.get('/restaurant', (req, res) => {
+  res.render('restaurant', { title: 'Ресторан — Adrenalin' });
+});
+
+// СПА
+router.get('/spa', (req, res) => {
+  res.render('spa', { title: 'СПА-комплекс — Adrenalin' });
+});
+
 module.exports = router;

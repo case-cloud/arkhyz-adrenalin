@@ -1,35 +1,60 @@
 <%- include('partials/header') %>
-<section class="container section">
-  <h1>Бронирование: <%= cabin.name %></h1>
+<section class="container">
   <div class="booking">
-    <form id="bookingForm" class="form" novalidate>
-      <input type="hidden" name="cabinId" value="<%= cabin.id %>">
-      <div class="form__row">
-        <label>Дата заезда <input type="date" name="checkInDate" id="checkIn" required></label>
-        <label>Дата выезда <input type="date" name="checkOutDate" id="checkOut" required></label>
+    <!-- ЛЕВАЯ КОЛОНКА: Календарь -->
+    <div class="booking__calendar-col">
+      <div class="calendar">
+        <div class="calendar__header">
+          <button type="button" class="calendar__nav" id="prevMonth">←</button>
+          <h3 class="calendar__title" id="calendarTitle"></h3>
+          <button type="button" class="calendar__nav" id="nextMonth">→</button>
+        </div>
+        <div class="calendar__weekdays">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+        </div>
+        <div class="calendar__days" id="calendarDays"></div>
+        <div class="calendar__legend">
+          <span><i class="legend-free"></i> свободно</span>
+          <span><i class="legend-booked"></i> занято</span>
+          <span><i class="legend-selected"></i> выбрано</span>
+        </div>
       </div>
-      <div class="form__row">
-        <label>Имя <input type="text" name="guestName" id="guestName" placeholder="Иван Иванов" required></label>
-        <label>Телефон <input type="tel" name="guestPhone" id="guestPhone" placeholder="+7 (928) 555-12-34" required></label>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: Форма бронирования -->
+    <div class="booking__form-col">
+      <div class="section-label">БРОНИРОВАНИЕ</div>
+      <h2 style="font-size:28px; margin-bottom:20px;"><%= cabin.name %></h2>
+
+      <div class="booking__dates">
+        <div class="booking__date">
+          <div class="booking__date-label">Дата заезда</div>
+          <div class="booking__date-value" id="checkInDisplay">Не выбрано</div>
+        </div>
+        <div class="booking__date">
+          <div class="booking__date-label">Дата выезда</div>
+          <div class="booking__date-value" id="checkOutDisplay">Не выбрано</div>
+        </div>
       </div>
-      <p class="form__hint" id="hint"></p>
-      <div class="form__total">
-        <span id="nightsInfo">Выберите даты</span>
-        <strong id="totalInfo"></strong>
-      </div>
-      <button type="submit" class="btn btn--primary btn--block" id="submitBtn">Подтвердить бронирование</button>
-    </form>
-    <div class="booking__summary">
-      <h3><%= cabin.name %></h3>
-      <p>👥 до <%= cabin.capacity %> чел.</p>
-      <p>💰 <%= cabin.pricePerNight.toLocaleString('ru-RU') %> ₽ / ночь</p>
+
+      <form id="bookingForm" class="form" novalidate>
+        <input type="hidden" id="checkIn" name="checkInDate">
+        <input type="hidden" id="checkOut" name="checkOutDate">
+        <div class="form__row">
+          <label>Имя <input type="text" name="guestName" id="guestName" placeholder="Иван Иванов" required></label>
+          <label>Телефон <input type="tel" name="guestPhone" id="guestPhone" placeholder="+7 (928) 555-12-34" required></label>
+        </div>
+        <p class="form__hint" id="hint"></p>
+        <div class="form__total">
+          <span id="nightsInfo">Выберите даты в календаре</span>
+          <strong id="totalInfo"></strong>
+        </div>
+        <button type="submit" class="btn btn--bronze btn--block" id="submitBtn" disabled>Подтвердить бронирование</button>
+      </form>
     </div>
   </div>
   <div id="toast" class="toast"></div>
 </section>
-<script>
-  const PRICE = <%= cabin.pricePerNight %>;
-  const CABIN_ID = <%= cabin.id %>;
-</script>
+<script>const PRICE = <%= cabin.pricePerNight %>; const CABIN_ID = <%= cabin.id %>;</script>
 <script src="/js/booking.js"></script>
 <%- include('partials/footer') %>
