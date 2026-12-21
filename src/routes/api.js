@@ -5,7 +5,21 @@ const { getNightsCount, calcTotalPrice } = require('../utils/pricing');
 const { validateName, validatePhone } = require('../utils/validators');
 const prisma = new PrismaClient();
 
-// Занятые периоды домика (для блокировки дат в календаре)
+/**
+ * @swagger
+ * /api/cabins/{id}/booked:
+ *   get:
+ *     summary: Получить занятые даты домика
+ *     tags: [Cabins]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: integer }
+ *     responses:
+ *       200:
+ *         description: Список занятых периодов
+ */
 router.get('/cabins/:id/booked', async (req, res) => {
   const bookings = await prisma.booking.findMany({
     where: { cabinId: Number(req.params.id), status: 'CONFIRMED' },
@@ -17,24 +31,46 @@ router.get('/cabins/:id/booked', async (req, res) => {
   })));
 });
 
-// Создание брони с проверкой пересечений (anti-overbooking по ТЗ)
+/**
+ * @swagger
+ * /api/bookings:
+ *   post:
+ *     summary: Создать бронирование
+ *     tags: [Bookings]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [cabinId, checkInDate, checkOutDate, guestName, guestPhone]
+ *             properties:
+ *               cabinId: { type: integer, example: 1 }
+ *               checkInDate: { type: string, format: date, example: '2026-12-25' }
+ *               checkOutDate: { type: string, format: date, example: '2026-12-28' }
+ *               guestName: { type: string, example: 'Иван Иванов' }
+ *               guestPhone: { type: string, example: '+7 (928) 555-12-34' }
+ *     responses:
+ *       200:
+ *         description: Бронь создана
+ *       400:
+ *         description: Ошибка валидации
+ *       409:
+ *         description: Даты заняты (overbooking)
+ */
 router.post('/bookings', async (req, res) => {
   const { cabinId, checkInDate, checkOutDate, guestName, guestPhone } = req.body;
 
-  // 1. Валидация дат: выезд строго > заезда
   const nights = getNightsCount(checkInDate, checkOutDate);
   if (!nights) return res.status(400).json({ ok: false, message: 'Дата выезда должна быть позже даты заезда' });
 
-  // 2. Валидация имени и телефона
   if (!validateName(guestName)) return res.status(400).json({ ok: false, message: 'Имя: только буквы' });
   const phone = validatePhone(guestPhone);
-  if (!phone) return res.status(400).json({ ok: false, message: 'Неверный формат телефона. Пример: +7 (928) 555-12-34' });
+  if (!phone) return res.status(400).json({ ok: false, message: 'Неверный формат телефона' });
 
-  // 3. Домик существует?
   const cabin = await prisma.cabin.findUnique({ where: { id: Number(cabinId) } });
   if (!cabin) return res.status(404).json({ ok: false, message: 'Домик не найден' });
 
-  // 4. Проверка пересечений (псевдокод из ТЗ)
   const conflict = await prisma.booking.findFirst({
     where: {
       cabinId: Number(cabinId),
@@ -43,11 +79,8 @@ router.post('/bookings', async (req, res) => {
       checkOutDate: { gt: new Date(checkInDate) },
     },
   });
-  if (conflict) {
-    return res.status(409).json({ ok: false, message: 'К сожалению, выбранные даты для этого домика уже заняты. Пожалуйста, выберите другие даты.' });
-  }
+  if (conflict) return res.status(409).json({ ok: false, message: 'Выбранные даты уже заняты' });
 
-  // 5. Сохраняем
   const booking = await prisma.booking.create({
     data: {
       cabinId: Number(cabinId),
